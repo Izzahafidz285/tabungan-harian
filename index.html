@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f9d58" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Tabungan Harian</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="top-bar">
+      <div class="top-bar-title">
+        <span class="app-logo" aria-hidden="true">💰</span>
+        <div>
+          <h1>Tabungan Harian</h1>
+          <p id="current-month-label">Bulan ini</p>
+        </div>
+      </div>
+      <button id="btn-settings" class="icon-btn" type="button" aria-label="Pengaturan" title="Pengaturan">
+        ⚙️
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Saldo & Target Card -->
+      <section class="card balance-card">
+        <div class="balance-header">
+          <span class="label">Total Tabungan Terkumpul</span>
+          <button id="btn-withdraw" class="chip-action" type="button">- Tarik Saldo</button>
+        </div>
+        <div class="balance-amount" id="total-savings">Rp 0</div>
+
+        <div class="target-box">
+          <div class="target-row">
+            <span id="target-label">Target: Rp 3.000.000</span>
+            <span id="target-percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="target-progress" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="stat-item">
+            <span class="stat-label">Masuk Bulan Ini</span>
+            <span class="stat-val positive" id="month-income">Rp 0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Bensin & Makan</span>
+            <span class="stat-val negative" id="month-expense">Rp 0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Hari Kerja</span>
+            <span class="stat-val" id="month-days">0 hr</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Form Catat Harian -->
+      <section class="card form-card">
+        <div class="section-header">
+          <h2>Catat Hari Ini</h2>
+          <input type="date" id="input-date" class="date-input" />
+        </div>
+
+        <form id="entry-form">
+          <!-- Pendapatan -->
+          <div class="field-group">
+            <label for="input-income">Pendapatan Hari Ini</label>
+            <div class="quick-chips" data-target="input-income">
+              <button type="button" class="chip" data-val="0">Libur (0)</button>
+              <button type="button" class="chip" data-val="150000">150rb</button>
+              <button type="button" class="chip" data-val="175000">175rb</button>
+              <button type="button" class="chip" data-val="200000">200rb</button>
+            </div>
+            <div class="input-wrap">
+              <span class="prefix">Rp</span>
+              <input type="number" id="input-income" inputmode="numeric" placeholder="0" min="0" step="1000" required />
+            </div>
+          </div>
+
+          <!-- Bensin -->
+          <div class="field-group">
+            <label for="input-fuel">Bensin</label>
+            <div class="quick-chips" data-target="input-fuel">
+              <button type="button" class="chip" data-val="0">0</button>
+              <button type="button" class="chip" data-val="25000">25rb</button>
+              <button type="button" class="chip" data-val="30000">30rb</button>
+            </div>
+            <div class="input-wrap">
+              <span class="prefix">Rp</span>
+              <input type="number" id="input-fuel" inputmode="numeric" placeholder="0" min="0" step="1000" required />
+            </div>
+          </div>
+
+          <!-- Makan -->
+          <div class="field-group">
+            <label for="input-food">Makan</label>
+            <div class="quick-chips" data-target="input-food">
+              <button type="button" class="chip" data-val="10000">10rb</button>
+              <button type="button" class="chip" data-val="15000">15rb</button>
+              <button type="button" class="chip" data-val="20000">20rb</button>
+            </div>
+            <div class="input-wrap">
+              <span class="prefix">Rp</span>
+              <input type="number" id="input-food" inputmode="numeric" placeholder="0" min="0" step="1000" required />
+            </div>
+          </div>
+
+          <!-- Preview Bersih -->
+          <div class="net-preview">
+            <span>Bersih Masuk Tabungan:</span>
+            <strong id="preview-net">Rp 0</strong>
+          </div>
+
+          <button type="submit" class="btn-primary">Simpan Catatan</button>
+        </form>
+      </section>
+
+      <!-- Riwayat -->
+      <section class="card history-card">
+        <div class="section-header">
+          <h2>Riwayat Catatan</h2>
+          <span class="badge" id="history-count">0 catatan</span>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty-state">Belum ada catatan. Yuk mulai catat hari ini!</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Tarik Saldo -->
+  <div id="modal-withdraw" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="withdraw-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="withdraw-title">Tarik Tabungan</h3>
+        <button type="button" class="close-modal" data-close="modal-withdraw">✕</button>
+      </div>
+      <form id="withdraw-form">
+        <div class="field-group">
+          <label for="withdraw-amount">Jumlah Penarikan</label>
+          <div class="input-wrap">
+            <span class="prefix">Rp</span>
+            <input type="number" id="withdraw-amount" inputmode="numeric" placeholder="50000" min="1000" step="1000" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="withdraw-note">Keperluan (Opsional)</label>
+          <input type="text" id="withdraw-note" class="text-input" placeholder="Misal: servis motor, kebutuhan rumah" maxlength="50" />
+        </div>
+        <button type="submit" class="btn-danger">Tarik dari Tabungan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan -->
+  <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="settings-title">Pengaturan</h3>
+        <button type="button" class="close-modal" data-close="modal-settings">✕</button>
+      </div>
+      <form id="settings-form">
+        <div class="field-group">
+          <label for="setting-target">Target Tabungan (Rp)</label>
+          <div class="input-wrap">
+            <span class="prefix">Rp</span>
+            <input type="number" id="setting-target" inputmode="numeric" min="100000" step="50000" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">Simpan Target</button>
+      </form>
+
+      <div class="settings-divider"></div>
+
+      <div class="backup-actions">
+        <button type="button" id="btn-export" class="btn-secondary">Export Backup (.json)</button>
+        <label class="btn-secondary file-label">
+          Import Backup
+          <input type="file" id="input-import" accept=".json,application/json" hidden />
+        </label>
+        <button type="button" id="btn-reset" class="btn-danger-outline">Hapus Semua Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
