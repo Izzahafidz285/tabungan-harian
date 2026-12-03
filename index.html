@@ -54,7 +54,7 @@
             <span class="stat-val positive" id="month-income">Rp 0</span>
           </div>
           <div class="stat-item">
-            <span class="stat-label">Bensin & Makan</span>
+            <span class="stat-label">Total Pengeluaran</span>
             <span class="stat-val negative" id="month-expense">Rp 0</span>
           </div>
           <div class="stat-item">
@@ -113,6 +113,16 @@
               <span class="prefix">Rp</span>
               <input type="number" id="input-food" inputmode="numeric" placeholder="0" min="0" step="1000" required />
             </div>
+          </div>
+
+          <!-- Pengeluaran Lainnya (Mendadak) -->
+          <div class="field-group">
+            <label for="input-other">Pengeluaran Lainnya (Mendadak)</label>
+            <div class="input-wrap">
+              <span class="prefix">Rp</span>
+              <input type="number" id="input-other" inputmode="numeric" placeholder="0 (opsional)" min="0" step="1000" />
+            </div>
+            <input type="text" id="input-other-note" class="text-input" style="margin-top: 8px;" placeholder="Keterangan (misal: tambal ban, pulsa, parkir)" maxlength="50" />
           </div>
 
           <!-- Preview Bersih -->

@@ -21,6 +21,8 @@ const els = {
   inputIncome: document.getElementById('input-income'),
   inputFuel: document.getElementById('input-fuel'),
   inputFood: document.getElementById('input-food'),
+  inputOther: document.getElementById('input-other'),
+  inputOtherNote: document.getElementById('input-other-note'),
   previewNet: document.getElementById('preview-net'),
   entryForm: document.getElementById('entry-form'),
   historyList: document.getElementById('history-list'),
@@ -98,7 +100,8 @@ function updatePreview() {
   const income = Number(els.inputIncome.value) || 0;
   const fuel = Number(els.inputFuel.value) || 0;
   const food = Number(els.inputFood.value) || 0;
-  const net = income - (fuel + food);
+  const other = Number(els.inputOther.value) || 0;
+  const net = income - (fuel + food + other);
   els.previewNet.textContent = formatRp(net);
   els.previewNet.style.color = net < 0 ? '#d93025' : '#0b7d45';
 }
@@ -132,12 +135,13 @@ function render() {
     if (item.type === 'withdraw') {
       totalSavings -= item.amount;
     } else {
-      const net = item.income - (item.fuel + item.food);
+      const other = Number(item.other) || 0;
+      const net = item.income - (item.fuel + item.food + other);
       totalSavings += net;
 
       if (item.date && item.date.startsWith(currentYM)) {
         monthIncome += item.income;
-        monthExpense += item.fuel + item.food;
+        monthExpense += item.fuel + item.food + other;
         if (item.income > 0) monthDays += 1;
       }
     }
@@ -180,16 +184,20 @@ function render() {
       `;
     }
 
-    const exp = item.fuel + item.food;
+    const other = Number(item.other) || 0;
+    const exp = item.fuel + item.food + other;
     const net = item.income - exp;
     const netClass = net >= 0 ? 'positive' : 'negative';
     const netSign = net > 0 ? '+' : '';
+    const otherInfo = other > 0
+      ? ` (termasuk mendadak ${formatRp(other)}${item.otherNote ? ': ' + escapeHTML(item.otherNote) : ''})`
+      : '';
 
     return `
       <div class="history-item">
         <div class="history-info">
           <span class="history-date">${formatDateID(item.date)}</span>
-          <span class="history-detail">Masuk ${formatRp(item.income)} • Bensin/Makan ${formatRp(exp)}</span>
+          <span class="history-detail">Masuk ${formatRp(item.income)} • Keluar ${formatRp(exp)}${otherInfo}</span>
         </div>
         <div class="history-right">
           <span class="history-net ${netClass}">${netSign}${formatRp(net)}</span>
@@ -221,7 +229,7 @@ document.querySelectorAll('.quick-chips .chip').forEach((chip) => {
   });
 });
 
-[els.inputIncome, els.inputFuel, els.inputFood].forEach((input) => {
+[els.inputIncome, els.inputFuel, els.inputFood, els.inputOther].forEach((input) => {
   input.addEventListener('input', () => {
     syncChips();
     updatePreview();
@@ -234,6 +242,8 @@ els.entryForm.addEventListener('submit', (e) => {
   const income = Math.max(0, Number(els.inputIncome.value) || 0);
   const fuel = Math.max(0, Number(els.inputFuel.value) || 0);
   const food = Math.max(0, Number(els.inputFood.value) || 0);
+  const other = Math.max(0, Number(els.inputOther.value) || 0);
+  const otherNote = els.inputOtherNote.value.trim();
 
   state.entries.push({
     id: String(Date.now()),
@@ -241,7 +251,9 @@ els.entryForm.addEventListener('submit', (e) => {
     date,
     income,
     fuel,
-    food
+    food,
+    other,
+    otherNote
   });
 
   saveState();
@@ -252,6 +264,8 @@ els.entryForm.addEventListener('submit', (e) => {
   els.inputIncome.value = '';
   els.inputFuel.value = '';
   els.inputFood.value = '';
+  els.inputOther.value = '';
+  els.inputOtherNote.value = '';
   syncChips();
   updatePreview();
 });
